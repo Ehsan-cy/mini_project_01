@@ -123,15 +123,15 @@ KNN was trained on `X_fit` and compared on the separate validation split (`X_val
 
 `k=1` has a perfect training F1 but a 0.1172 train-validation gap, which is evidence of overfitting. `k=5` has a much smaller gap and was retained for the final model. Its validation Recall at threshold 0.5 is 0.8158; the later threshold experiment raises it to 0.8553 at threshold 0.3.
 
+### Threshold Experiment Summary
+
+The three models were compared at thresholds 0.3, 0.5, and 0.7 using the validation split. Since fraud Recall is the priority, KNN (`k=5`) with threshold `0.3` was selected: it achieved the highest validation Recall (**0.8553**). Lowering KNN's threshold from 0.5 to 0.3 increased Recall from **0.8158** to **0.8553**, with a small increase in F1 from **0.8671** to **0.8725**. Full threshold tables are available in [`reports/experiments.md`](reports/experiments.md).
+
 ## 7. Final Model Selection
 
 The selected model is **KNN with `k=5` and a classification threshold of `0.3`**.
 
-KNN achieved the strongest mean cross-validation results: Precision **0.9157**, Recall **0.7646**, and F1 **0.8318**. At threshold 0.5, the initial KNN test comparison gave Precision **0.96**, Recall **0.68**, and F1 **0.80**.
-
-On the validation split, KNN at threshold 0.3 achieved Precision **0.8904**, Recall **0.8553**, and F1 **0.8725**. On the untouched test set, the final model achieved Precision **0.91**, Recall **0.76**, and F1 **0.83**. The lower threshold improves Recall, which means fewer fraudulent transactions are missed, but lowers Precision, which can create more False Positives.
-
-This choice prioritizes detecting fraud: on validation, lowering the threshold from 0.5 to 0.3 increased Recall from 0.8158 to 0.8553, while F1 changed from 0.8671 to 0.8725. Since the dataset is highly imbalanced, fraud-class metrics and the confusion matrix are more useful than Accuracy alone.
+KNN had the strongest mean cross-validation scores among the models. The final model achieved test fraud Precision **0.91**, Recall **0.76**, and F1 **0.83**. Its test confusion matrix was `[[56644, 7], [23, 72]]` (7 false positives and 23 false negatives). Fraud-class metrics are more informative than Accuracy for this highly imbalanced dataset.
 
 ## 8. Running Instructions
 
