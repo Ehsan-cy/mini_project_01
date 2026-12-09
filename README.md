@@ -2,12 +2,12 @@
 
 ## دیتاست
 
-The dataset file is not included in this repository because of its large size.
-بخاطر حجم زیاد فایل دیتاست ، لینک دانلود آن جداگانه قرار گرفته است.
-download link: [https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud]
+* The dataset file is not included in this repository because of its large size.
+* بخاطر حجم زیاد فایل دیتاست ، لینک دانلود آن جداگانه قرار گرفته است.
+* download link: [https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud]
 
-پس از دانلود، فایل `creditcard.csv` را داخل پوشهٔ `data` در ریشهٔ پروژه قرار دهید
-after downloading `creditcard.csv` , put it in `data` folder.
+* پس از دانلود، فایل `creditcard.csv` را داخل پوشهٔ `data` در ریشهٔ پروژه قرار دهید
+* after downloading `creditcard.csv` , put it in `data` folder.
 
 mini_project_01/
 └── data/
