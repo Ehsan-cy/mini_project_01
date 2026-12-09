@@ -1,0 +1,32 @@
+import pandas as pd
+
+df = pd.read_csv("data/creditcard.csv")
+
+#see_data
+print(df.head())
+print(df["Class"].value_counts())
+print()
+print(df["Class"].value_counts(normalize=True) * 100)
+
+#duplicates
+duplicates = df[df.duplicated(keep=False)]
+# print(duplicates)
+print("number of duplicates: ",df.duplicated().sum())
+
+#describe_data
+# print("\n",df.describe)
+
+#missing_data
+missing_counts = df.isna().sum()
+print(missing_counts[missing_counts > 0].sort_values(ascending=False))
+
+incomplete_rows = df[df.isna().any(axis=1)]
+print(incomplete_rows)
+
+#deleting_duplicates
+df.drop_duplicates()
+df.dropna()
+
+#X,y
+X = df.drop(columns=["Class"])
+y = df["Class"].astype(int)
