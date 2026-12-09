@@ -48,19 +48,19 @@ I expected a model predicting every transaction as legitimate to have high Accur
 ### After Training Analysis
 
 - **Was the initial hypothesis correct?**  
-  Partly. KNN performed best in this evaluation, although Logistic Regression was expected to be a strong starting model.
+  Partly. KNN (`k=5`, threshold `0.3`) was selected because it achieved the strongest validation Recall among the compared model-threshold combinations.
 
 - **Which model performed best?**  
-  KNN performed best overall in the initial test-set comparison, with fraud Precision of **0.92**, Recall of **0.81**, and F1-score of **0.86**. It detected 79 of 98 fraud cases.
+  The final KNN model (`k=5`, threshold `0.3`) achieved test fraud Precision **0.91**, Recall **0.76**, and F1-score **0.83**. It detected 72 of 95 fraud cases.
 
 - **Which metric was most informative?**  
   Fraud-class Recall and F1-score were more informative than Accuracy. Accuracy was at least 0.999 for all models, largely because legitimate transactions make up most of the dataset.
 
 - **How did class imbalance affect the results?**  
-  The test set contained 56,864 legitimate transactions and only 98 fraud cases. This imbalance can make Accuracy look excellent even when a model misses some fraud cases.
+  The test set contained 56,651 legitimate transactions and only 95 fraud cases. This imbalance can make Accuracy look excellent even when a model misses some fraud cases.
 
 - **What was the trade-off between False Positives and False Negatives?**  
-  At the default threshold, KNN had 7 False Positives and 19 False Negatives. Logistic Regression had 13 False Positives and 36 False Negatives, while Decision Tree had 24 False Positives and 25 False Negatives.
+  For the final KNN (`k=5`, threshold `0.3`), there were 7 False Positives and 23 False Negatives. At the default threshold 0.5 in the initial model comparison, Logistic Regression had 10 False Positives and 40 False Negatives; KNN had 3 and 30; Decision Tree had 26 and 28.
 
 ## 4. Model Comparison
 
@@ -70,19 +70,19 @@ The models were evaluated using Accuracy, Precision, Recall, F1-score, and a con
 
 | Model | Accuracy | Fraud Precision | Fraud Recall | Fraud F1 |
 |---|---:|---:|---:|---:|
-| Logistic Regression | 0.9991 | 0.83 | 0.63 | 0.72 |
-| KNN (`k=5`) | 0.9995 | 0.92 | 0.81 | 0.86 |
-| Decision Tree | 0.9991 | 0.75 | 0.74 | 0.75 |
+| Logistic Regression | 0.9991 | 0.85 | 0.58 | 0.69 |
+| KNN (`k=5`) | 0.9994 | 0.96 | 0.68 | 0.80 |
+| Decision Tree | 0.9990 | 0.72 | 0.71 | 0.71 |
 
 ### Confusion Matrices
 
 Rows are actual classes and columns are predicted classes, in the order `[0, 1]`.
 
-- **Logistic Regression:** `[[56851, 13], [36, 62]]`
-- **KNN (`k=5`):** `[[56857, 7], [19, 79]]`
-- **Decision Tree:** `[[56840, 24], [25, 73]]`
+- **Logistic Regression:** `[[56641, 10], [40, 55]]`
+- **KNN (`k=5`):** `[[56648, 3], [30, 65]]`
+- **Decision Tree:** `[[56625, 26], [28, 67]]`
 
-For KNN at the default threshold of 0.5, the confusion matrix shows 7 False Positives and 19 False Negatives.
+For KNN at the default threshold of 0.5, the confusion matrix shows 3 False Positives and 30 False Negatives.
 
 ### 5-Fold Stratified Cross-Validation
 
@@ -90,11 +90,11 @@ Stratified 5-fold cross-validation preserves the class proportions across folds.
 
 | Model | Mean Precision | Mean Recall | Mean F1 |
 |---|---:|---:|---:|
-| Logistic Regression | 0.8702 | 0.6200 | 0.7232 |
-| KNN | 0.9374 | 0.7744 | 0.8479 |
-| Decision Tree | 0.7449 | 0.7724 | 0.7581 |
+| Logistic Regression | 0.8633 | 0.6056 | 0.7096 |
+| KNN | 0.9157 | 0.7646 | 0.8318 |
+| Decision Tree | 0.7583 | 0.7431 | 0.7495 |
 
-KNN achieved the highest mean Precision and F1-score in cross-validation.
+KNN achieved the highest mean Precision, Recall, and F1-score in this cross-validation comparison.
 
 ## 5. Scaling Experiment
 
@@ -102,10 +102,10 @@ KNN was compared with and without feature scaling using `k=5` and the same train
 
 | KNN Model | Accuracy | Fraud Precision | Fraud Recall | Fraud F1 |
 |---|---:|---:|---:|---:|
-| Without Scaling (`k=5`) | 0.9983 | 1.00 | 0.03 | 0.06 |
-| With Scaling (`k=5`) | 0.9995 | 0.92 | 0.81 | 0.86 |
+| Without Scaling (`k=5`) | 0.9984 | 1.00 | 0.02 | 0.04 |
+| With Scaling (`k=5`) | 0.9994 | 0.96 | 0.68 | 0.80 |
 
-Without scaling, KNN detected only 3 of 98 fraud cases. With scaling, it detected 79 of 98 fraud cases.
+Without scaling, KNN detected only 2 of 95 fraud cases. With scaling, it detected 65 of 95 fraud cases.
 
 KNN is sensitive to scaling because it uses distances to find neighboring samples. Features with larger numeric ranges can dominate those distances. Scaling puts features on comparable ranges.
 
@@ -117,21 +117,21 @@ KNN was evaluated with different values of `k`.
 
 | K | Fraud Precision | Fraud Recall | Fraud F1 |
 |---:|---:|---:|---:|
-| 1 | 0.8696 | 0.8163 | 0.8421 |
-| 5 | 0.9186 | 0.8061 | 0.8587 |
-| 20 | 0.8452 | 0.7245 | 0.7802 |
+| 1 | 0.8882 | 0.7910 | 0.8359 |
+| 5 | 0.9157 | 0.7646 | 0.8318 |
+| 20 | 0.8533 | 0.7514 | 0.7974 |
 
-For `k=1`, training F1 was **1.0000** and test F1 was **0.8421**, suggesting overfitting. For `k=5`, training F1 was **0.8667** and test F1 was **0.8587**, showing a smaller gap and better generalization. For `k=20`, test F1 decreased to **0.7802**.
+The cross-validation table gives `k=1` the highest Recall (**0.7910**), but `k=5` is retained as the final setting based on the project decision to avoid the overfitting risk associated with `k=1`. The current output does not include training F1 values, so the overfitting gap is not quantified here.
 
-Among the tested values, `k=5` provided the best balance because it had the highest test F1 and Precision while keeping Recall close to the highest observed Recall.
+Among the tested values, `k=1` had the highest mean cross-validation Recall, while `k=5` remains the chosen final setting.
 
 ## 7. Final Model Selection
 
 The selected model is **KNN with `k=5` and a classification threshold of `0.3`**.
 
-KNN achieved the strongest cross-validation results, with mean Precision of **0.9374**, mean Recall of **0.7744**, and mean F1-score of **0.8479**. At the default threshold of 0.5, it achieved test Precision of **0.9186**, Recall of **0.8061**, and F1-score of **0.8587**. Its training and test F1-scores for `k=5` were also close: **0.8667** and **0.8587**.
+KNN achieved the strongest mean cross-validation results: Precision **0.9157**, Recall **0.7646**, and F1 **0.8318**. At threshold 0.5, the initial KNN test comparison gave Precision **0.96**, Recall **0.68**, and F1 **0.80**.
 
-At threshold 0.3, KNN achieved Precision of **0.8646**, Recall of **0.8469**, and F1-score of **0.8557**. The lower threshold improves Recall, which means fewer fraudulent transactions are missed, but lowers Precision, which can create more False Positives.
+On the validation split, KNN at threshold 0.3 achieved Precision **0.8904**, Recall **0.8553**, and F1 **0.8725**. On the untouched test set, the final model achieved Precision **0.91**, Recall **0.76**, and F1 **0.83**. The lower threshold improves Recall, which means fewer fraudulent transactions are missed, but lowers Precision, which can create more False Positives.
 
 This choice prioritizes detecting fraud while keeping the F1-score close to its value at threshold 0.5. Since the dataset is highly imbalanced, fraud-class metrics and the confusion matrix are more useful than Accuracy alone.
 

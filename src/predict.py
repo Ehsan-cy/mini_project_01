@@ -25,7 +25,7 @@ try:
 
     saved = joblib.load(MODEL_PATH)
     model = saved["model"]
-    threshold = saved["threshold"]
+    threshold = float(saved["threshold"])
     features = saved["features"]
 
     with open(INPUT_PATH, "r", encoding="utf-8") as file:
@@ -42,7 +42,7 @@ try:
         [[input_data[name] for name in features]],
         columns=features,
     )
-
+    X_new = X_new.apply(pd.to_numeric, errors="raise")
     fraud_index = list(model.classes_).index(1)
     probability = float(model.predict_proba(X_new)[0, fraud_index])
     class_id = int(probability >= threshold)

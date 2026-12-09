@@ -1,4 +1,6 @@
 import pandas as pd
+import joblib
+from pathlib import Path
 from data_prep import X, y
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
@@ -114,7 +116,7 @@ models = {
     "Decision Tree": create_decision_tree(),
 }
 
-results = cross_validate_models(X, y, models)
+results = cross_validate_models(X_train, y_train, models)
 
 print(results.to_markdown(index=False, floatfmt=".4f"))
 
@@ -137,32 +139,53 @@ print(confusion_matrix(y_test, y_pred_unscaled, labels=[0, 1]))
 
 #Experiment 2 
 
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+k_results = []
+
 for k in [1, 5, 20]:
     model = create_knn(k=k)
-    model.fit(X_train, y_train)
 
-    train_pred = model.predict(X_train)
-    test_pred = model.predict(X_test)
+    scores = cross_validate(
+        model,
+        X_train,
+        y_train,
+        cv=cv,
+        scoring={
+            "precision": "precision",
+            "recall": "recall",
+            "f1": "f1",
+        },
+        n_jobs=-1,
+    )
 
-    print(f"\n--- KNN, k={k} ---")
-    print(f"Train F1: {f1_score(y_train, train_pred):.4f}")
-    print(f"Test Precision: {precision_score(y_test, test_pred):.4f}")
-    print(f"Test Recall: {recall_score(y_test, test_pred):.4f}")
-    print(f"Test F1: {f1_score(y_test, test_pred):.4f}")
+    k_results.append({
+        "k": int(k),
+        "Precision": scores["test_precision"].mean(),
+        "Recall": scores["test_recall"].mean(),
+        "F1": scores["test_f1"].mean(),
+    })
+print("\n for different k : \n")
+k_results_df = pd.DataFrame(k_results)
+print(k_results_df.to_markdown(index=False, floatfmt=".4f"))
+
+
 
 
 #Experiment 3 :
 
 def evaluate_thresholds(model, X_train, y_train, X_test, y_test, model_name):
+    
     model.fit(X_train, y_train)
 
-    
     fraud_index = list(model.classes_).index(1)
     fraud_probabilities = model.predict_proba(X_test)[:, fraud_index]
 
     print(f"\n--- {model_name} ---")
     print("| Threshold | Precision | Recall | F1 |")
     print("|----------:|----------:|-------:|---:|")
+
+    results = []
 
     for threshold in [0.3, 0.5, 0.7]:
         y_pred = (fraud_probabilities >= threshold).astype(int)
@@ -177,37 +200,86 @@ def evaluate_thresholds(model, X_train, y_train, X_test, y_test, model_name):
             y_test, y_pred, pos_label=1, zero_division=0
         )
 
+        results.append({
+            "Model": model_name,
+            "Threshold": threshold,
+            "Precision": precision,
+            "Recall": recall,
+            "F1": f1,
+        })
+
         print(
             f"| {threshold:.1f} | {precision:.4f} "
             f"| {recall:.4f} | {f1:.4f} |"
         )
 
-evaluate_thresholds(
+    return results
+
+X_fit, X_val, y_fit, y_val = train_test_split(
+    X_train,
+    y_train,
+    test_size=0.2,
+    random_state=42,
+    stratify=y_train,
+)
+
+threshold_results = []
+
+threshold_results += evaluate_thresholds(
     create_logistic_regression(),
-    X_train, y_train, X_test, y_test,
+    X_fit, y_fit, X_val, y_val,
     "Logistic Regression",
 )
 
-evaluate_thresholds(
-    create_knn(k=5),
-    X_train, y_train, X_test, y_test,
-    "KNN (k=5)",
+threshold_results += evaluate_thresholds(
+    create_knn(k=5),  
+    X_fit, y_fit, X_val, y_val,
+    "KNN",
 )
 
-evaluate_thresholds(
+threshold_results += evaluate_thresholds(
     create_decision_tree(max_depth=None),
-    X_train, y_train, X_test, y_test,
+    X_fit, y_fit, X_val, y_val,
     "Decision Tree",
 )
 
-
 #ّFinal Model
 
-import joblib
-from pathlib import Path
+threshold_results_df = pd.DataFrame(threshold_results)
+print("\nAll threshold results:")
+print(threshold_results_df.to_markdown(index=False, floatfmt=".4f"))
 
-final_model = create_knn(k=5)
+best_row = threshold_results_df.sort_values(
+    ["Recall", "F1"],
+    ascending=[False, False],
+).iloc[0]
+
+best_model_name = best_row["Model"]
+best_threshold = float(best_row["Threshold"])
+
+print("\nSelected model:", best_model_name)
+print("Selected threshold:", best_threshold)
+print("Validation Recall:", f"{best_row['Recall']:.4f}")
+
+
+if best_model_name == "Logistic Regression":
+    final_model = create_logistic_regression()
+elif best_model_name == "KNN":
+    final_model = create_knn(k=5)
+elif best_model_name == "Decision Tree":
+    final_model = create_decision_tree(max_depth=None)
+else:
+    raise ValueError(f"Unknown model: {best_model_name}")
+
 final_model.fit(X_train, y_train)
+
+fraud_index = list(final_model.classes_).index(1)
+test_probabilities = final_model.predict_proba(X_test)[:, fraud_index]
+y_test_pred = (test_probabilities >= best_threshold).astype(int)
+
+print("\n--- Final model on test set ---")
+print(classification_report(y_test, y_test_pred, zero_division=0))
+print(confusion_matrix(y_test, y_test_pred, labels=[0, 1]))
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -215,7 +287,7 @@ MODELS_DIR.mkdir(parents=True, exist_ok=True)
 joblib.dump(
     {
         "model": final_model,
-        "threshold": 0.3,
+        "threshold": best_threshold,
         "features": list(X_train.columns),
     },
     MODELS_DIR / "model.pkl",

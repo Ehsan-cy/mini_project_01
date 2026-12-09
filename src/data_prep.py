@@ -17,7 +17,7 @@ print(duplicates)
 print("number of duplicates: ",df.duplicated().sum())
 
 #describe_data
-print("\n",df.describe)
+print("\n","describe:\n " ,df.describe())
 
 #missing_data
 missing_counts = df.isna().sum()
@@ -27,8 +27,8 @@ incomplete_rows = df[df.isna().any(axis=1)]
 print(incomplete_rows)
 
 #deleting_duplicates
-df.drop_duplicates()
-df.dropna()
+df = df.drop_duplicates()
+df = df.dropna()
 
 #X,y
 X = df.drop(columns=["Class"])
