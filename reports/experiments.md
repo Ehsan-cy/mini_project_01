@@ -51,6 +51,26 @@ K=5 provides the best balance. It has the highest test F1 (0.8587) and precision
 - **What trade-off does your chosen threshold create?**  
   At threshold 0.3, KNN catches more fraudulent transactions, but precision drops to 0.8646. This means more legitimate transactions may be incorrectly flagged, creating additional false positives for review.
 
+--- Logistic Regression ---
+| Threshold | Precision | Recall | F1 |             
+|----------:|----------:|-------:|---:|
+| 0.3 | 0.7312 | 0.6939 | 0.7120 |
+| 0.5 | 0.8267 | 0.6327 | 0.7168 |
+| 0.7 | 0.8310 | 0.6020 | 0.6982 |
+
+--- KNN (k=5) ---
+| Threshold | Precision | Recall | F1 |
+|----------:|----------:|-------:|---:|
+| 0.3 | 0.8646 | 0.8469 | 0.8557 |
+| 0.5 | 0.9186 | 0.8061 | 0.8587 |
+| 0.7 | 0.9595 | 0.7245 | 0.8256 |
+
+--- Decision Tree ---
+| Threshold | Precision | Recall | F1 |
+|----------:|----------:|-------:|---:|
+| 0.3 | 0.7526 | 0.7449 | 0.7487 |
+| 0.5 | 0.7526 | 0.7449 | 0.7487 |
+| 0.7 | 0.7526 | 0.7449 | 0.7487 |
 ---
 
 ## Final Model Selection

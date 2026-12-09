@@ -201,3 +201,22 @@ evaluate_thresholds(
 )
 
 
+#ّFinal Model
+
+import joblib
+from pathlib import Path
+
+final_model = create_knn(k=5)
+final_model.fit(X_train, y_train)
+
+MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+joblib.dump(
+    {
+        "model": final_model,
+        "threshold": 0.3,
+        "features": list(X_train.columns),
+    },
+    MODELS_DIR / "model.pkl",
+)

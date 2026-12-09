@@ -1,7 +1,10 @@
 import pandas as pd
+from pathlib import Path
 
-df = pd.read_csv("data/creditcard.csv")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = PROJECT_DIR / "data" / "creditcard.csv"
 
+df = pd.read_csv(DATA_PATH)
 #see_data
 print(df.head())
 print(df["Class"].value_counts())
@@ -10,11 +13,11 @@ print(df["Class"].value_counts(normalize=True) * 100)
 
 #duplicates
 duplicates = df[df.duplicated(keep=False)]
-# print(duplicates)
+print(duplicates)
 print("number of duplicates: ",df.duplicated().sum())
 
 #describe_data
-# print("\n",df.describe)
+print("\n",df.describe)
 
 #missing_data
 missing_counts = df.isna().sum()

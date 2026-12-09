@@ -3,3 +3,6 @@ data\creditcard.csv
 /data/*
 !/data/.gitkeep
 /src/test.ipynb
+/src/input.json
+/src/output.json
+src/final_model.joblib
