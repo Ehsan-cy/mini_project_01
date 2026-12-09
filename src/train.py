@@ -138,38 +138,75 @@ print(confusion_matrix(y_test, y_pred_unscaled, labels=[0, 1]))
 
 
 #Experiment 2 
-
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+X_fit, X_val, y_fit, y_val = train_test_split(
+    X_train,
+    y_train,
+    test_size=0.2,
+    random_state=42,
+    stratify=y_train,
+)
 
 k_results = []
 
 for k in [1, 5, 20]:
     model = create_knn(k=k)
+    model.fit(X_fit, y_fit)
 
-    scores = cross_validate(
-        model,
-        X_train,
-        y_train,
-        cv=cv,
-        scoring={
-            "precision": "precision",
-            "recall": "recall",
-            "f1": "f1",
-        },
-        n_jobs=-1,
-    )
+    train_pred = model.predict(X_fit)
+    val_pred = model.predict(X_val)
+
+    train_f1 = f1_score(y_fit, train_pred, zero_division=0)
+    val_f1 = f1_score(y_val, val_pred, zero_division=0)
 
     k_results.append({
-        "k": int(k),
-        "Precision": scores["test_precision"].mean(),
-        "Recall": scores["test_recall"].mean(),
-        "F1": scores["test_f1"].mean(),
+        "k": k,
+        "Train F1": train_f1,
+        "Validation F1": val_f1,
+        "F1 Gap": train_f1 - val_f1,
+        "Precision": precision_score(y_val, val_pred, zero_division=0),
+        "Recall": recall_score(y_val, val_pred, zero_division=0),
     })
-print("\n for different k : \n")
+
+print("\nResults for different k values:")
 k_results_df = pd.DataFrame(k_results)
 print(k_results_df.to_markdown(index=False, floatfmt=".4f"))
 
+"""# cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
+# k_results = []
+
+# for k in [1, 5, 20]:
+#     print(f"Calculating for k={k} ...", flush=True)
+
+#     model = create_knn(k=k)
+
+#     scores = cross_validate(
+#         model,
+#         X_train,
+#         y_train,
+#         cv=cv,
+#         scoring={
+#             "precision": "precision",
+#             "recall": "recall",
+#             "f1": "f1",
+#         },
+#         n_jobs=-1,
+#         return_train_score=True,
+#     )
+
+#     k_results.append({
+#         "k": int(k),
+#         "Train F1": scores["train_f1"].mean(),
+#         "Validation F1": scores["test_f1"].mean(),
+#         "F1 Gap": scores["train_f1"].mean() - scores["test_f1"].mean(),
+#         "Precision": scores["test_precision"].mean(),
+#         "Recall": scores["test_recall"].mean(),
+#     })
+
+# print("\nFor different k:\n")
+# k_results_df = pd.DataFrame(k_results)
+# print(k_results_df.to_markdown(index=False, floatfmt=".4f"))
+"""
 
 
 #Experiment 3 :
@@ -215,13 +252,6 @@ def evaluate_thresholds(model, X_train, y_train, X_test, y_test, model_name):
 
     return results
 
-X_fit, X_val, y_fit, y_val = train_test_split(
-    X_train,
-    y_train,
-    test_size=0.2,
-    random_state=42,
-    stratify=y_train,
-)
 
 threshold_results = []
 

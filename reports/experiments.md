@@ -13,15 +13,15 @@ Decision Trees split on thresholds within individual features and are generally 
 
 # Experiment 2: KNN Hyperparameter Analysis
 
-The table reports mean scores from 5-fold stratified cross-validation on the training set.
+Each KNN model was fitted on `X_fit` and evaluated on `X_val`. The F1 scores use the default classification threshold of 0.5. The final test set was not used for this comparison.
 
-| k | Mean Precision | Mean Recall | Mean F1 |
-|---:|---:|---:|---:|
-| 1 | 0.8882 | 0.7910 | 0.8359 |
-| 5 | 0.9157 | 0.7646 | 0.8318 |
-| 20 | 0.8533 | 0.7514 | 0.7974 |
+| k | Train F1 | Validation F1 | F1 Gap | Validation Precision | Validation Recall |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.0000 | 0.8828 | 0.1172 | 0.9275 | 0.8421 |
+| 5 | 0.8587 | 0.8671 | -0.0085 | 0.9254 | 0.8158 |
+| 20 | 0.8064 | 0.8194 | -0.0131 | 0.8676 | 0.7763 |
 
-`k=1` has the highest mean Recall, while `k=5` was retained as the final setting to avoid the overfitting risk associated with `k=1`. The current output does not include training F1, so it does not quantify the train-validation gap.
+`k=1` reaches a perfect Train F1 but has a 0.1172 gap from Validation F1, indicating overfitting. `k=5` has a much smaller gap and was selected as the final KNN setting. Its validation Recall at threshold 0.5 is 0.8158; threshold 0.3 raises Recall to 0.8553 in Experiment 3.
 
 ---
 

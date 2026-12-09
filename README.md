@@ -43,7 +43,7 @@ The dataset is highly imbalanced: fraudulent transactions make up only about **0
 
 Before training, I expected Logistic Regression to be a strong starting model because it is less likely to overfit than an unrestricted Decision Tree. I expected Recall to be especially important because failing to detect fraud can be costly. Precision and F1-score are also important for measuring false alarms and balancing Precision with Recall.
 
-I expected a model predicting every transaction as legitimate to have high Accuracy but zero fraud Recall. I also expected scaling to affect KNN because it relies on distances, while Decision Tree would be less sensitive to scaling. An unrestricted Decision Tree could overfit by learning overly specific patterns.
+I expected a model predicting every transaction as legitimate to have high Accuracy but low fraud Recall. I also expected scaling to affect KNN because it relies on distances, while Decision Tree would be less sensitive to scaling. An unrestricted Decision Tree could overfit by learning overly specific patterns.
 
 ### After Training Analysis
 
@@ -113,17 +113,15 @@ Decision Trees are generally less sensitive to scaling because they split on thr
 
 ## 6. Hyperparameter Experiment
 
-KNN was evaluated with different values of `k`.
+KNN was trained on `X_fit` and compared on the separate validation split (`X_val`) for `k=1`, `5`, and `20`. The table reports F1 at the default prediction threshold of 0.5.
 
-| K | Fraud Precision | Fraud Recall | Fraud F1 |
-|---:|---:|---:|---:|
-| 1 | 0.8882 | 0.7910 | 0.8359 |
-| 5 | 0.9157 | 0.7646 | 0.8318 |
-| 20 | 0.8533 | 0.7514 | 0.7974 |
+| k | Train F1 | Validation F1 | F1 Gap | Validation Precision | Validation Recall |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.0000 | 0.8828 | 0.1172 | 0.9275 | 0.8421 |
+| 5 | 0.8587 | 0.8671 | -0.0085 | 0.9254 | 0.8158 |
+| 20 | 0.8064 | 0.8194 | -0.0131 | 0.8676 | 0.7763 |
 
-The cross-validation table gives `k=1` the highest Recall (**0.7910**), but `k=5` is retained as the final setting based on the project decision to avoid the overfitting risk associated with `k=1`. The current output does not include training F1 values, so the overfitting gap is not quantified here.
-
-Among the tested values, `k=1` had the highest mean cross-validation Recall, while `k=5` remains the chosen final setting.
+`k=1` has a perfect training F1 but a 0.1172 train-validation gap, which is evidence of overfitting. `k=5` has a much smaller gap and was retained for the final model. Its validation Recall at threshold 0.5 is 0.8158; the later threshold experiment raises it to 0.8553 at threshold 0.3.
 
 ## 7. Final Model Selection
 
@@ -133,7 +131,7 @@ KNN achieved the strongest mean cross-validation results: Precision **0.9157**, 
 
 On the validation split, KNN at threshold 0.3 achieved Precision **0.8904**, Recall **0.8553**, and F1 **0.8725**. On the untouched test set, the final model achieved Precision **0.91**, Recall **0.76**, and F1 **0.83**. The lower threshold improves Recall, which means fewer fraudulent transactions are missed, but lowers Precision, which can create more False Positives.
 
-This choice prioritizes detecting fraud while keeping the F1-score close to its value at threshold 0.5. Since the dataset is highly imbalanced, fraud-class metrics and the confusion matrix are more useful than Accuracy alone.
+This choice prioritizes detecting fraud: on validation, lowering the threshold from 0.5 to 0.3 increased Recall from 0.8158 to 0.8553, while F1 changed from 0.8671 to 0.8725. Since the dataset is highly imbalanced, fraud-class metrics and the confusion matrix are more useful than Accuracy alone.
 
 ## 8. Running Instructions
 
